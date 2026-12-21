@@ -1,0 +1,45 @@
+API PIX — SITE DE PASSAGENS (PROMISSEPAY)
+
+O QUE ESTA API FAZ
+- Cria cobranças PIX na PromissePay pelo servidor.
+- Mantém a chave secreta fora do JavaScript do navegador.
+- Expõe POST /api/pix/criar e devolve copiaECola, qrCode e expiracao, compatíveis com o script.js atual enviado na conversa.
+
+REQUISITOS
+- Node.js 18 ou superior.
+- Uma chave PromissePay com o escopo payments.create.
+- Hospedagem que execute Node.js (por exemplo, um serviço web no Render).
+
+CONFIGURAÇÃO
+1. Extraia o ZIP.
+2. Crie um arquivo chamado .env copiando o .env.example.
+3. Dentro do .env, substitua COLE_SUA_CHAVE_AQUI pela sua chave secreta PromissePay.
+4. Ajuste FRONTEND_ORIGIN para a URL exata do seu site. Em teste local, pode usar http://localhost:5500 (ajuste à porta do seu servidor local).
+5. No terminal, dentro desta pasta, execute:
+   npm install
+   npm start
+6. Teste abrindo http://localhost:3000/api/health. Deve aparecer {"ok":true,...}.
+
+LIGAÇÃO COM O FRONT-END
+No script.js, a chamada atual usa:
+   const API_PIX = "/api/pix/criar";
+
+Se o site e a API estiverem em domínios/serviços separados, troque pela URL pública da API, por exemplo:
+   const API_PIX = "https://SUA-API.onrender.com/api/pix/criar";
+
+IMPORTANTE SOBRE O VALOR
+O frontend atual envia o campo "valor" em reais. Esta API converte para centavos, conforme a documentação PromissePay. Para um teste real, não confie no preço enviado pelo navegador: antes de abrir o site ao público, o backend deve consultar uma tabela/registro de viagens e calcular o preço no servidor.
+
+SEGURANÇA E LIMITES DESTA VERSÃO BETA
+- Nunca coloque a chave sk_live no HTML, CSS, script.js ou repositório público.
+- Nunca envie sua chave aqui no chat. Configure-a apenas nas variáveis de ambiente da hospedagem.
+- Esta versão apenas cria a cobrança. Ainda não confirma automaticamente o pagamento, não reserva/baixa assentos e não envia confirmação ao passageiro.
+- Antes de liberar passagens, implemente webhook assinado e valide o evento payment.approved no servidor. Não considere o simples retorno de QR Code como pagamento aprovado.
+- O valor é recebido do frontend nesta versão de teste; isso permite manipulação por usuários. Não use em produção até validar e calcular o preço no servidor.
+
+DOCUMENTAÇÃO CONSULTADA
+https://promisse.com.br/docs
+Autenticação: header Authorization com a chave crua, sem "Bearer".
+Criação: POST https://api.promisse.com.br/transactions
+Corpo mínimo: { "amount": 1490 } (valor em centavos).
+Resposta inclui id, status, copyPaste, qrCodeBase64 e expiresAt.
